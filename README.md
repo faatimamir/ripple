@@ -47,7 +47,7 @@ The initial schema is in `supabase/migrations/0001_ripple_init.sql`. It has alre
 
 The first scan stores a baseline snapshot. Ripple creates an update only when a later scan produces a different content hash. Gemini compares the previous and current extracted text and writes a short, evidence-linked summary. A failed source is recorded on the source and scan run; it does not stop other sources from being checked.
 
-The scheduled route is `GET /api/cron/scan` and expects `Authorization: Bearer <CRON_SECRET>`. Vercel Cron is configured for one daily run. The route processes up to 20 active watches per invocation.
+The scheduled route is `GET /api/cron/scan` and expects `Authorization: Bearer <CRON_SECRET>`. Vercel Cron is configured for one daily run. The route processes up to 10 active watches per invocation.
 
 ## Security notes
 

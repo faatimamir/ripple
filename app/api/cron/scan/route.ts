@@ -8,7 +8,7 @@ export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   const db = createAdminClient();
-  const { data: watches, error } = await db.from("watches").select("id").eq("status", "active").order("last_scanned_at", { ascending: true, nullsFirst: true }).limit(20);
+  const { data: watches, error } = await db.from("watches").select("id").eq("status", "active").order("last_scanned_at", { ascending: true, nullsFirst: true }).limit(10);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   const results = [];
   for (const watch of watches || []) {
