@@ -10,7 +10,7 @@ export const PROVIDERS = [
   { id:"together", name:"Together AI", baseUrl:"https://api.together.xyz/v1", defaultModel:"meta-llama/Llama-3.3-70B-Instruct-Turbo", keyLabel:"Together API key" },
   { id:"fireworks", name:"Fireworks AI", baseUrl:"https://api.fireworks.ai/inference/v1", defaultModel:"accounts/fireworks/models/llama-v3p3-70b-instruct", keyLabel:"Fireworks API key" },
   { id:"cerebras", name:"Cerebras", baseUrl:"https://api.cerebras.ai/v1", defaultModel:"llama-3.3-70b", keyLabel:"Cerebras API key" },
-  { id:"ollama", name:"Ollama (local)", baseUrl:"http://localhost:11434/v1", defaultModel:"llama3.2", keyLabel:"API key (if required)" },
+  { id:"ollama", name:"Ollama (local)", baseUrl:"", defaultModel:"llama3.2", keyLabel:"API key (if required)" },
   { id:"custom", name:"Custom OpenAI-compatible", baseUrl:"", defaultModel:"", keyLabel:"Provider API key" },
 ] as const;
 export type ProviderId = typeof PROVIDERS[number]["id"];
