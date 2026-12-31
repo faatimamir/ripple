@@ -1,9 +1,11 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FormEvent,useState } from "react";
 import { ArrowLeft,CheckCircle2,LockKeyhole } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 export default function LoginPage(){
+ const router=useRouter();
  const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[mode,setMode]=useState<"login"|"signup">("login"),[loading,setLoading]=useState(false),[message,setMessage]=useState(""),[error,setError]=useState("");
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();setLoading(true);setError("");setMessage("");
@@ -13,7 +15,7 @@ export default function LoginPage(){
    else result=await supabase.auth.signInWithPassword({email:email.trim(),password});
    if(result.error)throw result.error;
    if(mode==="signup"&&!result.data.session){setMessage("Account created. Check your email to confirm your address, then sign in with your password.");return;}
-   window.location.assign("/dashboard");
+   router.push("/dashboard");
   }catch(err){setError(err instanceof Error?err.message:"Authentication failed. Check your details and try again.");}
   finally{setLoading(false);}
  }
