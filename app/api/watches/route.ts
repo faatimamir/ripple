@@ -3,7 +3,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { discoverSources } from "@/lib/ripple/ai";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { assertPublicUrl, canonicalizeUrl } from "@/lib/ripple/web";
+import { assertPublicUrl, canonicalizeUrl, fetchPublicPage } from "@/lib/ripple/web";
 
 const schema = z.object({
   title: z.string().trim().min(2).max(120),
@@ -42,7 +42,8 @@ export async function POST(request: Request) {
       for (const source of found) {
         try {
           const safe = await assertPublicUrl(source.url);
-          candidates.push({ url: safe.toString(), title: source.title, trust_level: source.trust_level, discovery_method: "ai_discovery" });
+          const verified = await fetchPublicPage(safe.toString());
+          candidates.push({ url: verified.url, title: verified.title || source.title, trust_level: source.trust_level, discovery_method: "ai_discovery" });
         } catch { /* Search results can contain redirects or private hosts; skip them. */ }
       }
     } catch (err) {
