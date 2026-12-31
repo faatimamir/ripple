@@ -1,5 +1,5 @@
 "use client";
-import { useEffect,useState } from "react";
+import { useCallback,useEffect,useState } from "react";
 import { Check, KeyRound, LoaderCircle, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 import { PROVIDERS } from "@/lib/providers/catalog";
 type Saved={id:string;provider:string;model_id:string|null;base_url:string|null;is_default:boolean;default_model:string};
@@ -7,8 +7,8 @@ type Model={id:string;name:string};
 export default function ProviderManager(){
  const [saved,setSaved]=useState<Saved[]>([]),[provider,setProvider]=useState("openai"),[apiKey,setApiKey]=useState(""),[baseUrl,setBaseUrl]=useState(""),[models,setModels]=useState<Model[]>([]),[modelId,setModelId]=useState(""),[loading,setLoading]=useState(false),[fetching,setFetching]=useState(false),[message,setMessage]=useState(""),[error,setError]=useState("");
  const selected=PROVIDERS.find(p=>p.id===provider)!;
- async function load(){const r=await fetch("/api/providers");const d=await r.json();if(r.ok)setSaved(d.providers||[]);}
- useEffect(()=>{void load();},[]);
+ const load=useCallback(async()=>{const r=await fetch("/api/providers");const d=await r.json();if(r.ok)setSaved(d.providers||[]);},[]);
+ useEffect(()=>{void load();},[load]);
  async function fetchModels(providerId=provider,key=apiKey,endpoint=baseUrl){setFetching(true);setError("");setMessage("");try{const r=key.trim()?await fetch("/api/providers/models",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({provider:providerId,apiKey:key,baseUrl:endpoint||undefined})}):await fetch("/api/providers/models?provider="+encodeURIComponent(providerId));const d=await r.json();if(!r.ok)throw new Error(d.error);setModels(d.models);const savedModel=saved.find(p=>p.provider===providerId)?.model_id;const defaultModel=PROVIDERS.find(p=>p.id===providerId)?.defaultModel;setModelId(d.models.some((m:Model)=>m.id===savedModel)?savedModel||"":d.models.some((m:Model)=>m.id===defaultModel)?defaultModel||"":(d.models[0]?.id||""));setMessage("Connected. Choose a model or keep the default.");}catch(e){setError(e instanceof Error?e.message:"Could not load models.");}finally{setFetching(false);}}
  async function save(){setLoading(true);setError("");setMessage("");try{const r=await fetch("/api/providers",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({provider,apiKey:apiKey||undefined,modelId:modelId||null,baseUrl:baseUrl||undefined,makeDefault:saved.find(p=>p.provider===provider)?.is_default??(saved.length===0)})});const d=await r.json();if(!r.ok)throw new Error(d.error);setApiKey("");setModels([]);setModelId("");setMessage("Provider saved. Your key is encrypted.");await load();}catch(e){setError(e instanceof Error?e.message:"Could not save provider.");}finally{setLoading(false);}}
  async function makeDefault(id:string){const r=await fetch("/api/providers",{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({provider:id})});if(r.ok)await load();else setError("Could not change the default provider.");}
