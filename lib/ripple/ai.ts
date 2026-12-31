@@ -29,12 +29,8 @@ Use Google Search. Prioritize official government, university, regulator, compan
     if (seen.has(normalized)) continue;
     seen.add(normalized);
     const host = url.hostname.toLowerCase();
-    const official = /(^|\.)(gov|gov\.uk|gov\.pk|edu|edu\.pk|ac\.uk)$/.test(host) || /(^|\.)((who|un|europa|fda|sec| nasa|ec|eu)\.[a-z.]+)$/i.test(host);
-    results.push({
-      url: normalized,
-      title: web.title || host,
-      trust_level: official ? "official" : "unverified",
-    });
+    const official = /\.(gov(?:\.uk|\.pk)?|edu(?:\.pk)?|ac\.uk)$/.test(host) || /(^|\.)(who\.int|un\.org|europa\.eu|fda\.gov|sec\.gov|nasa\.gov)$/.test(host);
+    results.push({ url: normalized, title: web.title || host, trust_level: official ? "official" : "unverified" });
   }
   return results.slice(0, 8);
 }
@@ -45,10 +41,11 @@ export async function analyzeChange(input: {
   watchTitle: string; watchDescription: string; sourceTitle: string; sourceUrl: string; previous: string; current: string;
 }): Promise<ChangeAnalysis> {
   if (!apiKey()) return fallbackAnalysis(input);
-  const ai = new GoogleGenAI({ apiKey: apiKey()! });
-  const response = await ai.models.generateContent({
-    model: model(),
-    contents: `Compare two captures of a public source and decide whether the change matters to the user's watch.
+  try {
+    const ai = new GoogleGenAI({ apiKey: apiKey()! });
+    const response = await ai.models.generateContent({
+      model: model(),
+      contents: `Compare two captures of a public source and decide whether the change matters to the user's watch.
 Watch: ${input.watchTitle}
 Watch details: ${input.watchDescription}
 Source: ${input.sourceTitle} (${input.sourceUrl})
@@ -58,9 +55,8 @@ Current capture:
 ${input.current.slice(0, 7000)}
 
 Return ONLY valid JSON with keys summary (plain language, 1-3 sentences), importance (low|medium|high), relevance_score (0..1), change_type (short snake_case), evidence (array of up to 3 short exact phrases from the current capture). Ignore navigation, ads, timestamps and formatting noise. Do not claim facts absent from the captures. If the change is minor, set low importance.`,
-    config: { responseMimeType: "application/json" },
-  });
-  try {
+      config: { responseMimeType: "application/json" },
+    });
     const parsed = JSON.parse(response.text || "{}");
     return {
       summary: String(parsed.summary || "The monitored page changed."),

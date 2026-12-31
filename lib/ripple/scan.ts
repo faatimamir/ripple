@@ -11,10 +11,9 @@ export async function scanWatch(watchId: string) {
   if (watchError || !watch) throw new Error("Watch not found.");
   const item = watch as Watch;
   if (item.status !== "active") throw new Error("This watch is paused or archived.");
-  const startedAt = new Date().toISOString();
-  const { data: run, error: runError } = await db.from("scan_runs").insert({ watch_id: watchId, status: "running", started_at: startedAt }).select("id").single();
+  const { data: run, error: runError } = await db.from("scan_runs").insert({ watch_id: watchId, status: "running", started_at: new Date().toISOString() }).select("id").single();
   if (runError || !run) throw new Error("Could not start scan.");
-  const { data: sources, error: sourceError } = await db.from("sources").select("id,url,title").eq("watch_id", watchId).eq("enabled", true);
+  const { data: sources, error: sourceError } = await db.from("sources").select("id,url,title").eq("watch_id", watchId).eq("enabled", true).limit(12);
   if (sourceError) {
     await db.from("scan_runs").update({ status: "failed", error_message: sourceError.message, completed_at: new Date().toISOString() }).eq("id", run.id);
     throw new Error(sourceError.message);
@@ -22,7 +21,7 @@ export async function scanWatch(watchId: string) {
   let checked = 0;
   let changes = 0;
   const failures: string[] = [];
-  for (const source of (sources || []) as Source[]) {
+  await Promise.all((sources || []).map(async (source: Source) => {
     try {
       const page = await fetchPublicPage(source.url);
       const canonical = canonicalizeUrl(page.url);
@@ -50,7 +49,7 @@ export async function scanWatch(watchId: string) {
       failures.push(`${source.url}: ${message}`);
       await db.from("sources").update({ last_checked_at: new Date().toISOString(), last_status: "error" }).eq("id", source.id);
     }
-  }
+  }));
   const status = failures.length ? (checked ? "partial" : "failed") : "completed";
   await db.from("scan_runs").update({
     status, sources_checked: checked, changes_found: changes,
