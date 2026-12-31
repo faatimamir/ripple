@@ -3,7 +3,8 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { encryptProviderKey } from "@/lib/providers/crypto";
-import { defaultModelFor, getProvider } from "@/lib/providers/catalog";\nimport { assertPublicUrl } from "@/lib/ripple/web";
+import { defaultModelFor, getProvider } from "@/lib/providers/catalog";
+import { assertPublicUrl } from "@/lib/ripple/web";
 const schema=z.object({provider:z.string(),apiKey:z.string().min(1).max(500).optional(),modelId:z.string().max(200).optional().nullable(),baseUrl:z.string().url().optional().nullable(),makeDefault:z.boolean().optional()});
 async function userContext(){const auth=await createClient();const {data:{user}}=await auth.auth.getUser();return user;}
 export async function GET(){
@@ -21,7 +22,9 @@ export async function POST(request:Request){
   if(!input.apiKey && !existing)return NextResponse.json({error:"Enter an API key."},{status:400});
   const makeDefault=input.makeDefault ?? (existing?.is_default ?? !existing);
   if(makeDefault) await db.from("user_ai_providers").update({is_default:false}).eq("user_id",user.id);
-  if(input.baseUrl){try{const endpoint=await assertPublicUrl(input.baseUrl);if(endpoint.protocol!=="https:")throw new Error("Provider endpoints must use HTTPS.");}catch(error){return NextResponse.json({error:error instanceof Error?error.message:"Invalid provider endpoint."},{status:400});}}\n  if((input.provider==="custom"||input.provider==="ollama")&&!input.baseUrl)return NextResponse.json({error:"Enter a public HTTPS provider endpoint."},{status:400});\n  const row={user_id:user.id,provider:input.provider,api_key_encrypted:input.apiKey?encryptProviderKey(input.apiKey):existing!.api_key_encrypted,model_id:input.modelId||null,base_url:input.baseUrl||provider.baseUrl||null,is_default:makeDefault};
+  if(input.baseUrl){try{const endpoint=await assertPublicUrl(input.baseUrl);if(endpoint.protocol!=="https:")throw new Error("Provider endpoints must use HTTPS.");}catch(error){return NextResponse.json({error:error instanceof Error?error.message:"Invalid provider endpoint."},{status:400});}}
+  if((input.provider==="custom"||input.provider==="ollama")&&!input.baseUrl)return NextResponse.json({error:"Enter a public HTTPS provider endpoint."},{status:400});
+  const row={user_id:user.id,provider:input.provider,api_key_encrypted:input.apiKey?encryptProviderKey(input.apiKey):existing!.api_key_encrypted,model_id:input.modelId||null,base_url:input.baseUrl||provider.baseUrl||null,is_default:makeDefault};
   const {data,error}=await db.from("user_ai_providers").upsert(row,{onConflict:"user_id,provider"}).select("id,provider,model_id,base_url,is_default,created_at").single();
   if(error||!data)return NextResponse.json({error:"Could not save provider. "+(error?.message||"")},{status:500});
   return NextResponse.json({provider:{...data,has_api_key:true,default_model:defaultModelFor(data.provider)}},{status:201});
