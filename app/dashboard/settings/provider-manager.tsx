@@ -1,6 +1,6 @@
 "use client";
 import { useEffect,useState } from "react";
-import { Check, ChevronDown, KeyRound, LoaderCircle, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
+import { Check, KeyRound, LoaderCircle, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 import { PROVIDERS } from "@/lib/providers/catalog";
 type Saved={id:string;provider:string;model_id:string|null;base_url:string|null;is_default:boolean;default_model:string};
 type Model={id:string;name:string};
@@ -18,7 +18,7 @@ export default function ProviderManager(){
    <div className="provider-heading"><div className="empty-icon"><KeyRound size={20}/></div><div><h2>Connect a provider</h2><p>Add your own key. Ripple never supplies or shares API credits.</p></div></div>
    <label htmlFor="provider">Provider</label><select id="provider" className="input" value={provider} onChange={e=>{setProvider(e.target.value);setModels([]);setModelId("");setApiKey("");setBaseUrl("");setError("");setMessage("");}}>{PROVIDERS.map(p=><option value={p.id} key={p.id}>{p.name}</option>)}</select>
    {provider==="custom"&&<><label htmlFor="base-url">OpenAI-compatible base URL</label><input id="base-url" className="input" type="url" placeholder="https://api.example.com/v1" value={baseUrl} onChange={e=>setBaseUrl(e.target.value)}/></>}
-   {provider==="ollama"&&<><label htmlFor="base-url">Ollama endpoint</label><input id="base-url" className="input" type="url" placeholder="http://localhost:11434/v1" value={baseUrl} onChange={e=>setBaseUrl(e.target.value)}/><p className="form-hint">A cloud-hosted Ripple deployment cannot reach localhost on your computer. Use a reachable Ollama endpoint.</p></>}
+   {provider==="ollama"&&<><label htmlFor="base-url">Ollama endpoint</label><input id="base-url" className="input" type="url" placeholder="https://your-ollama-host.example/v1" value={baseUrl} onChange={e=>setBaseUrl(e.target.value)}/><p className="form-hint">Ripple needs a public HTTPS endpoint to reach your Ollama server.</p></>}
    <label htmlFor="api-key">{selected.keyLabel}</label><input id="api-key" className="input" type="password" autoComplete="new-password" placeholder="Paste your API key" value={apiKey} onChange={e=>setApiKey(e.target.value)}/>
    <button type="button" className="btn btn-secondary" disabled={fetching||!apiKey.trim()} onClick={fetchModels}>{fetching?<LoaderCircle className="spin" size={14}/>:<RefreshCw size={14}/>} Test key & load models</button>
    <label htmlFor="model">Model <span className="muted">(optional)</span></label><select id="model" className="input" value={modelId} onChange={e=>setModelId(e.target.value)}><option value="">Use provider default · {selected.defaultModel||"set a model below"}</option>{models.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select>
