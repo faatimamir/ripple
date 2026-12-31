@@ -20,11 +20,12 @@ export async function POST(request:Request){
   const db=createAdminClient();
   const {data:existing}=await db.from("user_ai_providers").select("id,api_key_encrypted,is_default").eq("user_id",user.id).eq("provider",input.provider).maybeSingle();
   if(!input.apiKey && !existing)return NextResponse.json({error:"Enter an API key."},{status:400});
-  const makeDefault=input.makeDefault ?? (existing?.is_default ?? !existing);
-  if(makeDefault) await db.from("user_ai_providers").update({is_default:false}).eq("user_id",user.id);
   if(input.baseUrl){try{const endpoint=await assertPublicUrl(input.baseUrl);if(endpoint.protocol!=="https:")throw new Error("Provider endpoints must use HTTPS.");}catch(error){return NextResponse.json({error:error instanceof Error?error.message:"Invalid provider endpoint."},{status:400});}}
   if((input.provider==="custom"||input.provider==="ollama")&&!input.baseUrl)return NextResponse.json({error:"Enter a public HTTPS provider endpoint."},{status:400});
+  if(!input.modelId&&!provider.defaultModel&&!existing?.model_id)return NextResponse.json({error:"Test the connection to load the provider model list first. Ripple will select the first available model as the default."},{status:400});
+  const makeDefault=input.makeDefault ?? (existing?.is_default ?? !existing);
   const row={user_id:user.id,provider:input.provider,api_key_encrypted:input.apiKey?encryptProviderKey(input.apiKey):existing!.api_key_encrypted,model_id:input.modelId||null,base_url:input.baseUrl||provider.baseUrl||null,is_default:makeDefault};
+  if(makeDefault) await db.from("user_ai_providers").update({is_default:false}).eq("user_id",user.id);
   const {data,error}=await db.from("user_ai_providers").upsert(row,{onConflict:"user_id,provider"}).select("id,provider,model_id,base_url,is_default,created_at").single();
   if(error||!data)return NextResponse.json({error:"Could not save provider. "+(error?.message||"")},{status:500});
   return NextResponse.json({provider:{...data,has_api_key:true,default_model:defaultModelFor(data.provider)}},{status:201});
