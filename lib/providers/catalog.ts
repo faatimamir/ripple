@@ -11,7 +11,7 @@ export const PROVIDERS = [
   { id:"fireworks", name:"Fireworks AI", baseUrl:"https://api.fireworks.ai/inference/v1", defaultModel:"accounts/fireworks/models/llama-v3p3-70b-instruct", keyLabel:"Fireworks API key" },
   { id:"cerebras", name:"Cerebras", baseUrl:"https://api.cerebras.ai/v1", defaultModel:"llama-3.3-70b", keyLabel:"Cerebras API key" },
   { id:"ollama", name:"Ollama (local)", baseUrl:"", defaultModel:"llama3.2", keyLabel:"API key (if required)" },
-  { id:"custom", name:"Custom OpenAI-compatible", baseUrl:"", defaultModel:"", keyLabel:"Provider API key" },
+  { id:"custom", name:"Custom / OpenCode-compatible", baseUrl:"", defaultModel:"", keyLabel:"Provider API key" },
 ] as const;
 export type ProviderId = typeof PROVIDERS[number]["id"];
 export function getProvider(id: string) { return PROVIDERS.find((provider) => provider.id === id); }
