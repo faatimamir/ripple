@@ -31,3 +31,22 @@
 .spin{animation:ripple-spin 1s linear infinite}
 @keyframes ripple-spin{to{transform:rotate(360deg)}}
 @media(max-width:720px){.watch-form{padding:17px}.page-heading{align-items:flex-start;flex-direction:column}.source-item{align-items:flex-start;flex-direction:column}.action-row{width:100%}}
+
+/* BYOK provider settings */
+.provider-settings{display:grid;gap:18px}
+.provider-form{display:grid;gap:12px;padding:22px}
+.provider-form label{font-size:12px;font-weight:650;color:#35483d;margin-top:4px}
+.provider-form .input{width:100%;border:1px solid #dce5dc;border-radius:9px;padding:12px 13px;background:#fff;color:#20352a;font:inherit;font-size:13px;outline:none}
+.provider-form .input:focus{border-color:#619879;box-shadow:0 0 0 3px #dceee2}
+.provider-heading{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.provider-heading h2{font-size:17px;margin:0 0 4px}
+.provider-heading p{font-size:11px;color:#7a887f;margin:0}
+.provider-success{display:flex;align-items:center;gap:7px;padding:10px 12px;border-radius:8px;background:#eaf4ec;color:#286548;font-size:12px}
+.provider-list{display:grid;gap:10px}
+.provider-saved{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px}
+.provider-saved>div:first-child{display:grid;gap:5px;min-width:0}
+.provider-saved strong{font-size:13px}
+.provider-saved small{font-size:10px;color:#7d8a81;overflow-wrap:anywhere}
+.provider-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.danger-text{color:#a34f45}
+@media(max-width:600px){.provider-saved{align-items:flex-start;flex-direction:column}.provider-actions{width:100%;justify-content:space-between}}
