@@ -4,7 +4,7 @@ export async function listProviderModels(providerId:string, apiKey:string, custo
   const provider=getProvider(providerId);
   if (!provider) throw new Error("Unsupported provider.");
   const base=(customBaseUrl || provider.baseUrl).replace(/\/+$/,"");
-  if (!base && providerId==="custom") throw new Error("Enter your provider's OpenAI-compatible base URL.");
+  if (!base && (providerId==="custom" || providerId==="ollama")) throw new Error("Enter your provider's OpenAI-compatible base URL.");
   let response:Response;
   if (providerId==="gemini") {
     const url=new URL(base+"/models"); url.searchParams.set("key",apiKey);
