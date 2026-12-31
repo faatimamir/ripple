@@ -23,7 +23,7 @@ export default async function DashboardPage() {
           <nav className="side-nav" style={{marginTop:10}}>
             <Link className="side-link active" href="/dashboard"><Radar size={16}/> Overview</Link>
             <Link className="side-link" href="/dashboard/watches"><Compass size={16}/> My watches</Link>
-            <Link className="side-link" href="/dashboard/updates"><Bell size={16}/> Updates</Link>
+            <Link className="side-link" href="/dashboard/updates"><Bell size={16}/> Updates</Link>\n            <Link className="side-link" href="/dashboard/settings">AI providers</Link>
           </nav>
         </div>
         <div className="sidebar-bottom"><p>Ripple checks public sources and reports meaningful changes with evidence. You control what gets watched.</p></div>

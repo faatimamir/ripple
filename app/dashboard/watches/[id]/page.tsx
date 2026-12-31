@@ -1,0 +1,21 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { ArrowLeft, ExternalLink, Radar } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import ScanButton from "./scan-button";
+import StatusControl from "./status-control";
+
+export default async function WatchDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { data: watch } = await supabase.from("watches").select("id,title,description,category,status,created_at,last_scanned_at").eq("id", id).eq("user_id", user.id).maybeSingle();
+  if (!watch) notFound();
+  const [{ data: sources }, { data: updates }, { data: runs }] = await Promise.all([
+    supabase.from("sources").select("id,url,title,trust_level,enabled,last_checked_at,last_status").eq("watch_id", id).order("created_at", { ascending: true }),
+    supabase.from("updates").select("id,summary,importance,occurred_at,evidence").eq("watch_id", id).order("occurred_at", { ascending: false }).limit(10),
+    supabase.from("scan_runs").select("status,sources_checked,changes_found,created_at,error_message").eq("watch_id", id).order("created_at", { ascending: false }).limit(5),
+  ]);
+  return <div className="app-shell"><aside className="sidebar"><Link href="/" className="brand"><span className="brand-mark">r</span> ripple</Link><nav className="side-nav"><Link className="side-link" href="/dashboard"><Radar size={16}/> Overview</Link><Link className="side-link active" href="/dashboard/watches">My watches</Link><Link className="side-link" href="/dashboard/updates">Updates</Link></nav><div className="sidebar-bottom"><p>Sources are public pages. Ripple stores snapshots so it can compare what changes over time.</p></div></aside><main className="main-area"><div className="mobile-top"><Link href="/" className="brand"><span className="brand-mark">r</span> ripple</Link></div><header className="topbar"><Link href="/dashboard" className="topbar-kicker"><ArrowLeft size={13}/> All watches</Link><span className="topbar-kicker">{watch.status}</span></header><section className="content"><div className="page-heading"><div><div className="eyebrow">{watch.category || "Custom watch"}</div><h1>{watch.title}</h1><p>{watch.description}</p><p className="muted">Last scanned: {watch.last_scanned_at ? new Date(watch.last_scanned_at).toLocaleString() : "Not scanned yet"}</p></div><div className="action-row"><ScanButton id={id}/><StatusControl id={id} status={watch.status}/></div></div><div className="section-title"><h2>Sources</h2><span>{sources?.length || 0} found</span></div>{sources?.length ? <div className="source-list">{sources.map(source=><article className="card source-item" key={source.id}><div><strong>{source.title || source.url}</strong><a href={source.url} target="_blank" rel="noreferrer"><ExternalLink size={12}/> {new URL(source.url).hostname}</a></div><span className="pill">{source.trust_level}</span></article>)}</div> : <div className="card empty-state"><h3>No sources found yet</h3><p>Try adding official websites or enable automatic discovery when creating a watch.</p></div>}<div className="section-title"><h2>Recent changes</h2><Link href="/dashboard/updates">View all</Link></div>{updates?.length ? <div className="update-list">{updates.map(update=><article className="card update-card" key={update.id}><span className={`pill pill-${update.importance}`}>{update.importance} importance</span><p>{update.summary}</p><small>{new Date(update.occurred_at).toLocaleString()}</small></article>)}</div> : <div className="card empty-state"><p>No changes detected yet. Your first scan creates a baseline; Ripple reports changes on later scans.</p></div>}<div className="section-title"><h2>Scan history</h2></div><div className="run-list">{runs?.map((run,i)=><div className="run-row" key={i}><span className="pill">{run.status}</span><span>{run.sources_checked} sources · {run.changes_found} changes</span><small>{new Date(run.created_at).toLocaleString()}</small>{run.error_message && <small className="muted">{run.error_message}</small>}</div>)}</div></section></main></div>;
+}
