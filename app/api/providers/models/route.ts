@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { listProviderModels } from "@/lib/providers/client";\nimport { assertPublicUrl } from "@/lib/ripple/web";
+import { listProviderModels } from "@/lib/providers/client";
+import { assertPublicUrl } from "@/lib/ripple/web";
 const schema=z.object({provider:z.string(),apiKey:z.string().min(1).max(500),baseUrl:z.string().url().optional().nullable()});
 export async function POST(request:Request) {
   const supabase=await createClient(); const {data:{user}}=await supabase.auth.getUser();
