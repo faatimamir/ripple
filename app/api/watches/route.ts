@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { discoverSources } from "@/lib/ripple/ai";
+import { discoverSources } from "@/lib/ripple/ai";\nimport { createAdminClient } from "@/lib/supabase/admin";
 import { assertPublicUrl, canonicalizeUrl } from "@/lib/ripple/web";
 
 const schema = z.object({
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
   let discoveryError: string | null = null;
   if (input.discover) {
     try {
-      const found = await discoverSources(input.title, input.description, input.category);
+      const admin = createAdminClient();\n      const { data: provider } = await admin.from("user_ai_providers").select("provider,api_key_encrypted,model_id,base_url").eq("user_id", user.id).eq("is_default", true).maybeSingle();\n      if (!provider) throw new Error("Connect an AI provider in Settings before automatic source discovery.");\n      const found = await discoverSources(input.title, input.description, input.category, provider);
       for (const source of found) {
         try {
           const safe = await assertPublicUrl(source.url);
