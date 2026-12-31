@@ -18,7 +18,7 @@ export async function POST(request:Request){
   const parsed=schema.safeParse(await request.json().catch(()=>null));if(!parsed.success)return NextResponse.json({error:parsed.error.issues[0]?.message||"Invalid provider details."},{status:400});
   const input=parsed.data;const provider=getProvider(input.provider);if(!provider)return NextResponse.json({error:"Unsupported provider."},{status:400});
   const db=createAdminClient();
-  const {data:existing}=await db.from("user_ai_providers").select("id,api_key_encrypted,is_default").eq("user_id",user.id).eq("provider",input.provider).maybeSingle();
+  const {data:existing}=await db.from("user_ai_providers").select("id,api_key_encrypted,is_default,model_id").eq("user_id",user.id).eq("provider",input.provider).maybeSingle();
   if(!input.apiKey && !existing)return NextResponse.json({error:"Enter an API key."},{status:400});
   if(input.baseUrl){try{const endpoint=await assertPublicUrl(input.baseUrl);if(endpoint.protocol!=="https:")throw new Error("Provider endpoints must use HTTPS.");}catch(error){return NextResponse.json({error:error instanceof Error?error.message:"Invalid provider endpoint."},{status:400});}}
   if((input.provider==="custom"||input.provider==="ollama")&&!input.baseUrl)return NextResponse.json({error:"Enter a public HTTPS provider endpoint."},{status:400});
